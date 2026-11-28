@@ -1,352 +1,458 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>เครื่องคำนวณผลตอบแทนทบต้น</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1120;
-      --card: #141e32;
-      --border: #2a3852;
-      --text: #eef3ff;
-      --muted: #a6b4cd;
-      --accent: #58dbb2;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องคำนวณลงทุนหุ้นไทย • ดอกเบี้ยทบต้น & หุ้นปันผล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;
+    --primary:#4f46e5;--primary-soft:#eef2ff;--green:#10b981;--green-soft:#ecfdf5;
+    --amber:#f59e0b;--amber-soft:#fffbeb;--rose:#f43f5e;
+    --radius:16px;--shadow:0 4px 20px -4px rgba(15,23,42,.1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  b{font-weight:600}
 
-    * { box-sizing: border-box; }
+  .hero{background:linear-gradient(135deg,#1e1b4b 0%,#4338ca 50%,#0f766e 100%);color:#fff;padding:40px 20px 70px;}
+  .hero-inner{max-width:1280px;margin:0 auto}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 14px;border-radius:999px;font-size:13px}
+  .hero h1{font-size:clamp(24px,3.5vw,36px);font-weight:700;margin:12px 0 6px;line-height:1.3}
+  .hero p{opacity:.85;max-width:760px;font-size:14.5px}
 
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background:
-        radial-gradient(circle at top right, #173c46 0, transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 36px 18px;
-    }
+  .container{max-width:1280px;margin:-35px auto 40px;padding:0 20px}
+  .layout{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+  .results{display:flex;flex-direction:column;gap:20px;min-width:0}
+  @media (max-width:1024px){.layout{grid-template-columns:1fr}}
 
-    main { max-width: 1080px; margin: auto; }
-    h1 { font-size: clamp(25px, 4vw, 36px); margin: 10px 0; }
-    h2 { font-size: 19px; margin: 0 0 20px; }
-    p { color: var(--muted); line-height: 1.7; }
-    .tag { color: var(--accent); font-size: 13px; letter-spacing: 2px; }
-    .layout {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 22px;
-      margin-top: 28px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 25px;
-    }
-    label { display: block; margin: 18px 0 8px; font-size: 14px; }
-    input {
-      width: 100%;
-      padding: 13px 14px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font: inherit;
-    }
-    input:focus { outline: 2px solid var(--accent); }
-    button {
-      width: 100%;
-      margin-top: 24px;
-      padding: 14px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #08261c;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:hover { filter: brightness(1.08); }
-    .small { font-size: 12px; }
-    .hero {
-      padding: 22px;
-      border-radius: 15px;
-      background: #10362f;
-      border: 1px solid #246450;
-    }
-    .hero span { font-size: 14px; color: #c0dfd4; }
-    .amount {
-      display: block;
-      font-size: clamp(25px, 4vw, 38px);
-      color: var(--accent);
-      margin-top: 8px;
-      overflow-wrap: anywhere;
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 16px 0;
-    }
-    .metric { background: var(--bg); padding: 18px; border-radius: 12px; }
-    .metric span { display: block; color: var(--muted); font-size: 13px; }
-    .metric strong { display: block; font-size: 20px; margin-top: 8px; }
-    .loss { color: #ff9c9c; }
-    .gain { color: var(--accent); }
-    .chart { width: 100%; height: 180px; display: block; }
-    .legend { display: flex; gap: 18px; color: var(--muted); font-size: 12px; }
-    .legend b { margin-right: 5px; }
-    .table-wrap { overflow-x: auto; max-height: 420px; }
-    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-    th, td { padding: 13px 10px; text-align: right; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 13px; background: var(--card); position: sticky; top: 0; }
-    th:first-child, td:first-child { text-align: left; }
-    .full { margin-top: 22px; }
-    .warning {
-      padding: 15px;
-      border-left: 3px solid #e7bf71;
-      background: #272319;
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 1.7;
-      color: #e8d8b6;
-      margin-top: 22px;
-    }
-    #error { color: #ff9c9c; font-size: 13px; }
-    @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; }
-      .card { padding: 20px; }
-    }
-    @media (max-width: 400px) {
-      .metrics { grid-template-columns: 1fr; }
-    }
-  </style>
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:20px;overflow:hidden}
+  .card-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;margin-bottom:16px}
+  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--primary-soft);font-size:16px;flex-shrink:0}
+
+  .panel{position:sticky;top:20px;}
+  @media (max-width:1024px){.panel{position:static}}
+
+  .mini-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;transition:all .2s;color:var(--text)}
+  .chip:hover{border-color:var(--primary);color:var(--primary)}
+  .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  
+  .field{margin-bottom:16px}
+  .field-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .field-head label{font-size:13.5px;font-weight:500;color:#334155}
+  .input-wrap{display:flex;align-items:center;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0 8px;transition:all .2s}
+  .input-wrap:focus-within{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .input-wrap input{border:none;background:transparent;font:inherit;font-weight:600;color:var(--text);outline:none;padding:6px 0;width:100px;text-align:right}
+  .unit{font-size:12px;color:var(--muted);margin-left:4px;white-space:nowrap}
+  input[type=range]{width:100%;height:5px;border-radius:999px;margin:4px 0;cursor:pointer;accent-color:var(--primary)}
+
+  .switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:var(--green-soft);border:1px solid #a7f3d0;border-radius:10px;margin-bottom:14px}
+  .sw-title{font-weight:600;font-size:13.5px}
+  .sw-sub{font-size:11.5px;color:var(--muted)}
+  .switch{position:relative;width:42px;height:24px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;cursor:pointer;transition:.25s}
+  .switch .track::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+  .switch input:checked + .track{background:var(--green)}
+  .switch input:checked + .track::before{transform:translateX(18px)}
+
+  .rate-pill{background:linear-gradient(135deg,var(--primary-soft),var(--green-soft));border:1px solid #c7d2fe;border-radius:10px;padding:10px 12px;font-size:13px;color:#334155;margin-bottom:16px;line-height:1.6}
+  .rate-pill b{color:var(--primary)}
+  .rate-pill small{color:var(--muted);font-size:11.5px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;background:var(--primary);color:#fff;font:inherit;font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .2s}
+  .btn.ghost{background:#fff;color:var(--primary);border:1px solid #c7d2fe;width:100%;margin-top:14px}
+
+  .hero-kpi{background:linear-gradient(135deg,#4f46e5 0%,#0d9488 100%);color:#fff;border:none}
+  .hero-kpi .big{font-size:clamp(28px,4.5vw,42px);font-weight:700;line-height:1.15;margin:4px 0}
+  .summary{margin-top:12px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+  .comp-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.2);margin:14px 0 8px}
+  .comp-bar div{height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .kpi{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+  .kpi .label{font-size:12.5px;color:var(--muted)}
+  .kpi .value{font-size:20px;font-weight:700;margin-top:2px}
+  .kpi .hint{font-size:11.5px;color:var(--muted)}
+  .pos{color:#059669}.neg{color:#e11d48}
+
+  /* ตารางบันทึกความจำหุ้นปันผล แก้ไขให้ปลอดภัย ไม่ล้นกรอบ */
+  .memo-box{font-size:13px;color:#334155;background:var(--primary-soft);border:1px solid #c7d2fe;border-radius:10px;padding:12px;line-height:1.6;margin-bottom:12px}
+  .table-container{width:100%;overflow-x:auto;}
+  .stock-memo-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px;table-layout:fixed;}
+  .stock-memo-table th,.stock-memo-table td{padding:8px 10px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .stock-memo-table th:nth-child(1), .stock-memo-table td:nth-child(1){width:25%;text-align:left;}
+  .stock-memo-table th:nth-child(2), .stock-memo-table td:nth-child(2){width:45%;text-align:left;}
+  .stock-memo-table th:nth-child(3), .stock-memo-table td:nth-child(3){width:30%;text-align:right;}
+  .stock-memo-table th{background:#f8fafc;color:#475569;font-weight:600}
+  .stock-memo-table td:last-child{font-weight:600;color:var(--primary)}
+
+  .chart-box{position:relative;height:300px}
+  .chart-fallback{display:none;padding:30px;text-align:center;color:var(--muted)}
+
+  /* ตารางสรุปรายปี */
+  .table-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .table-wrap{overflow-x:auto;max-height:450px;border:1px solid var(--border);border-radius:12px;background:#fff}
+  table.main-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+  table.main-table thead th{position:sticky;top:0;z-index:2;background:#f8fafc;color:#475569;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  table.main-table th:first-child,table.main-table td:first-child{text-align:center}
+  table.main-table tbody td{padding:9px 12px;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.main-table tbody tr:hover{background:#f8fafc}
+  td.strong{font-weight:600}
+
+  .note{font-size:12.5px;color:#78350f;background:var(--amber-soft);border:1px solid #fde68a;border-radius:12px;padding:12px 14px;line-height:1.6}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style>
 </head>
 <body>
-<main>
-  <div class="tag">COMPOUND INVESTMENT</div>
-  <h1>เครื่องคำนวณผลตอบแทนทบต้น</h1>
-  <p>วางแผนลงทุนหุ้นด้วยเงินเริ่มต้นและเงินลงทุนรายเดือน</p>
 
-  <div class="layout">
-    <section class="card">
-      <h2>กำหนดแผนการลงทุน</h2>
-
-      <form id="calculator">
-        <label for="initial">เงินลงทุนเริ่มต้น (บาท)</label>
-        <input id="initial" type="number" min="0" max="1000000000000"
-               step="any" value="100000" required>
-
-        <label for="monthly">เงินลงทุนเพิ่มต่อเดือน (บาท)</label>
-        <input id="monthly" type="number" min="0" max="1000000000000"
-               step="any" value="5000" required>
-
-        <label for="rate">ผลตอบแทนเฉลี่ยต่อปี (%)</label>
-        <input id="rate" type="number" min="-99" max="100"
-               step="any" value="7" required>
-
-        <label for="years">ระยะเวลาลงทุน (ปี)</label>
-        <input id="years" type="number" min="1" max="100"
-               step="1" value="20" required>
-
-        <p class="small">
-          ลงทุนเพิ่มตอนสิ้นเดือน และแปลงผลตอบแทนต่อปี
-          เป็นผลตอบแทนรายเดือนแบบทบต้น
-        </p>
-
-        <button type="submit">คำนวณผลตอบแทน</button>
-        <div id="error" role="alert" aria-live="polite"></div>
-      </form>
-    </section>
-
-    <section class="card" aria-live="polite">
-      <h2>สรุปผลการจำลอง</h2>
-
-      <div class="hero">
-        <span>มูลค่าพอร์ตปลายงวดโดยประมาณ</span>
-        <strong class="amount" id="final">—</strong>
-      </div>
-
-      <div class="metrics">
-        <div class="metric">
-          <span>เงินลงทุนรวม</span>
-          <strong id="principal">—</strong>
-        </div>
-        <div class="metric">
-          <span>กำไร / ขาดทุนจากการจำลอง</span>
-          <strong id="profit">—</strong>
-        </div>
-      </div>
-
-      <p class="small" id="summary"></p>
-
-      <svg id="chart" class="chart" viewBox="0 0 600 180"
-           role="img" aria-label="กราฟมูลค่าพอร์ตเทียบกับเงินลงทุนรวม">
-      </svg>
-      <div class="legend">
-        <span><b style="color:#58dbb2">●</b>มูลค่าพอร์ต</span>
-        <span><b style="color:#8299c1">●</b>เงินลงทุนรวม</span>
-      </div>
-      <p class="small">กราฟแสดงแนวโน้มจำลอง ไม่ใช่ราคาหุ้นจริง</p>
-    </section>
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">📈 Thai Stock • Compound Interest Calculator</span>
+    <h1>เครื่องคำนวณลงทุนหุ้นไทยด้วยดอกเบี้ยทบต้น</h1>
+    <p>วางแผนลงทุนระยะยาว พร้อมบันทึกความจำหุ้นปันผลเด่นในตลาดหุ้นไทย</p>
   </div>
+</header>
 
-  <section class="card full">
-    <h2>รายละเอียดรายปี</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>สิ้นปีที่</th>
-            <th>เงินลงทุนสะสม (บาท)</th>
-            <th>มูลค่าพอร์ต (บาท)</th>
-            <th>กำไร / ขาดทุนสะสม (บาท)</th>
-          </tr>
-        </thead>
-        <tbody id="results"></tbody>
-      </table>
+<main class="container">
+<div class="layout">
+
+  <!-- แผงตั้งค่าซ้าย -->
+  <aside class="card panel" id="panel">
+    <div class="card-title"><span class="ico">⚙️</span>ตั้งค่าการลงทุน</div>
+
+    <div class="mini-label">รูปแบบหุ้นปันผล (คลิกเพื่อเลือก)</div>
+    <div class="presets" id="presets">
+      <button type="button" class="chip" data-price="2" data-div="5">🪙 หุ้นปันผล (5%)</button>
+      <button type="button" class="chip" data-price="3" data-div="6">⭐ หุ้นปันผล (6%)</button>
+      <button type="button" class="chip" data-price="2" data-div="7">🔥 หุ้นปันผล (7%)</button>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="initial">💵 เงินลงทุนเริ่มต้น</label>
+        <div class="input-wrap"><input type="number" id="initial" value="100000" min="0" step="1000"><span class="unit">บาท</span></div>
+      </div>
+      <input type="range" data-for="initial" min="0" max="5000000" step="10000" value="100000">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="monthly">📅 ลงทุนเพิ่มทุกเดือน (DCA)</label>
+        <div class="input-wrap"><input type="number" id="monthly" value="5000" min="0" step="500"><span class="unit">บาท</span></div>
+      </div>
+      <input type="range" data-for="monthly" min="0" max="100000" step="500" value="5000">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="years">⏳ ระยะเวลาลงทุน</label>
+        <div class="input-wrap"><input type="number" id="years" value="20" min="1" max="60" step="1"><span class="unit">ปี</span></div>
+      </div>
+      <input type="range" data-for="years" min="1" max="60" step="1" value="20">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="priceRate">📈 ผลตอบแทนราคาหุ้น</label>
+        <div class="input-wrap"><input type="number" id="priceRate" value="3" min="-50" max="100" step="0.1"><span class="unit">%/ปี</span></div>
+      </div>
+      <input type="range" data-for="priceRate" min="-10" max="20" step="0.1" value="3">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="divYield">🪙 อัตราเงินปันผล</label>
+        <div class="input-wrap"><input type="number" id="divYield" value="5" min="0" max="100" step="0.1"><span class="unit">%/ปี</span></div>
+      </div>
+      <input type="range" data-for="divYield" min="0" max="12" step="0.1" value="5">
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div class="sw-title">นำเงินปันผลไปลงทุนต่อ</div>
+        <div class="sw-sub">เปิด = ทบต้นอัตโนมัติ</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="reinvest" checked><span class="track"></span></label>
+    </div>
+
+    <div class="rate-pill" id="ratePill"></div>
+
+    <button type="button" class="btn ghost" id="btnReset">↺ รีเซ็ตค่าเริ่มต้น</button>
+  </aside>
+
+  <!-- ผลลัพธ์ขวา -->
+  <section class="results">
+
+    <div class="card hero-kpi">
+      <div class="label">มูลค่าพอร์ตเมื่อครบ <b id="kYears">20</b> ปี</div>
+      <div class="big" id="kFinal">฿0</div>
+      <div class="sub" id="kFinalSub"></div>
+      <div class="comp-bar"><div id="cbP" style="background:#e0e7ff"></div><div id="cbD" style="background:#fcd34d"></div><div id="cbG" style="background:#6ee7b7"></div></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#e0e7ff"></i>เงินต้น <b id="lgP"></b></span>
+        <span><i class="dot" style="background:#fcd34d"></i>ปันผลสุทธิ <b id="lgD"></b></span>
+        <span><i class="dot" style="background:#6ee7b7"></i>กำไรราคา <b id="lgG"></b></span>
+      </div>
+      <div class="summary" id="summary"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--c:var(--primary)"><div class="label">💵 เงินต้นทั้งหมด</div><div class="value" id="kContrib">-</div><div class="hint" id="kContribHint"></div></div>
+      <div class="kpi" style="--c:var(--green)"><div class="label">📈 กำไรรวม</div><div class="value" id="kGain">-</div><div class="hint" id="kGainHint"></div></div>
+      <div class="kpi" style="--c:var(--amber)"><div class="label">🪙 ปันผลสุทธิรวม</div><div class="value" id="kDiv">-</div><div class="hint">หักภาษี 10% แล้ว</div></div>
+    </div>
+
+    <!-- บันทึกความจำหุ้นปันผล 5-7% -->
+    <div class="card">
+      <div class="card-title"><span class="ico">📌</span>บันทึกความจำ: ตัวอย่างหุ้นไทยปันผล 5–7%</div>
+      <div class="memo-box">
+        💡 <b>ข้อควรจำ:</b> อัตราปันผลคำนวณจาก <code>(เงินปันผลต่อหุ้น ÷ ราคาซื้อ) × 100</code> ยิลด์จะสูงขึ้นเมื่อซื้อหุ้นได้ในราคาถูกลง ตัวเลขด้านล่างอ้างอิงจากบทวิเคราะห์ ไม่ใช่การรับประกัน
+      </div>
+      <div class="table-container">
+        <table class="stock-memo-table">
+          <thead><tr><th>หุ้น</th><th>ประเภทธุรกิจ</th><th>ประมาณการปันผล</th></tr></thead>
+          <tbody>
+            <tr><td><b>SCB</b></td><td>กลุ่มธุรกิจการเงิน</td><td>~6.7%</td></tr>
+            <tr><td><b>KKP</b></td><td>ธนาคารเกียรตินาคินภัทร</td><td>~5.9%</td></tr>
+            <tr><td><b>KTB</b></td><td>ธนาคารกรุงไทย</td><td>~5.7%</td></tr>
+            <tr><td><b>TTB</b></td><td>ธนาคารทหารไทยธนชาต</td><td>~5.0%</td></tr>
+            <tr><td><b>KBANK</b></td><td>ธนาคารกสิกรไทย</td><td>~5.0%</td></tr>
+            <tr><td><b>PTT / PTTEP</b></td><td>พลังงานและปิโตรเลียม</td><td>~6.0% - 6.7%</td></tr>
+            <tr><td><b>TISCO</b></td><td>ธนาคารทิสโก้</td><td>~6.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">📊</span>กราฟการเติบโตของพอร์ต</div>
+      <div class="chart-box">
+        <canvas id="growthChart"></canvas>
+        <div class="chart-fallback" id="chartFallback">ต้องต่ออินเทอร์เน็ตเพื่อแสดงกราฟ</div>
+      </div>
+    </div>
+
+    <!-- ตารางสรุปรายปี -->
+    <div class="card">
+      <div class="table-head">
+        <div class="card-title" style="margin:0"><span class="ico">📋</span>ตารางสรุปรายปี</div>
+      </div>
+      <div class="table-wrap">
+        <table class="main-table">
+          <thead>
+            <tr>
+              <th>ปีที่</th>
+              <th>ลงทุนเพิ่มปีนี้</th>
+              <th>เงินต้นสะสม</th>
+              <th>ปันผลสุทธิปีนี้</th>
+              <th>ภาษีปันผล</th>
+              <th>มูลค่าพอร์ต</th>
+              <th>กำไรสะสม</th>
+              <th>มูลค่าแท้จริง</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note">
+      ⚠️ <b>คำเตือน:</b> การลงทุนมีความเสี่ยง ผลตอบแทนและเงินปันผลไม่แน่นอน เครื่องมือนี้ทำไว้เพื่อวางแผนและเตือนความจำเท่านั้น
     </div>
   </section>
 
-  <section class="card full">
-    <h2>สูตรที่ใช้</h2>
-    <p class="small">
-      r = (1 + R)<sup>1/12</sup> − 1<br>
-      FV = P × (1 + r)<sup>n</sup>
-      + M × [(1 + r)<sup>n</sup> − 1] ÷ r<br>
-      หาก r = 0: FV = P + M × n
-    </p>
-    <p class="small">
-      P = เงินเริ่มต้น · M = เงินลงทุนรายเดือน ·
-      R = ผลตอบแทนต่อปีในรูปทศนิยม ·
-      r = ผลตอบแทนรายเดือน · n = จำนวนเดือน ·
-      FV = มูลค่าพอร์ตปลายงวด
-    </p>
-  </section>
-
-  <div class="warning">
-    ผลตอบแทนหุ้นอาจติดลบและไม่คงที่ในแต่ละปี
-    การคำนวณนี้สมมติผลตอบแทนสม่ำเสมอและนำผลตอบแทนทั้งหมดกลับไปลงทุน
-    หากใช้อัตราผลตอบแทนรวมที่รวมเงินปันผลแล้ว ไม่ควรบวกเงินปันผลซ้ำ
-    ผลลัพธ์ไม่ใช่การรับประกันผลตอบแทนหรือคำแนะนำซื้อขายหุ้น
-    และไม่รวมภาษี ค่าธรรมเนียม หรือเงินเฟ้อ
-  </div>
+</div>
 </main>
+<footer>Thai Stock Compound Calculator</footer>
 
 <script>
+(() => {
+  'use strict';
   const $ = id => document.getElementById(id);
+  const nf0 = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 });
+  const baht = v => (v < -0.5 ? '-฿' : '฿') + nf0.format(Math.abs(Math.round(v)));
+  const pct = (v, d = 2) => (v * 100).toFixed(d) + '%';
+  const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-  const numberFormat = new Intl.NumberFormat("th-TH", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-  const money = value => numberFormat.format(value) + " บาท";
-
-  function drawChart(points) {
-    const width = 600;
-    const height = 180;
-    const padding = 15;
-    const maxValue = Math.max(
-      1,
-      ...points.map(p => p.balance),
-      ...points.map(p => p.invested)
-    );
-
-    const x = i =>
-      padding + i / (points.length - 1) * (width - padding * 2);
-
-    const y = value =>
-      height - padding - value / maxValue * (height - padding * 2);
-
-    const pathFor = key => points
-      .map((point, i) => `${x(i).toFixed(2)},${y(point[key]).toFixed(2)}`)
-      .join(" ");
-
-    $("chart").innerHTML = `
-      <line x1="${padding}" y1="${height - padding}"
-            x2="${width - padding}" y2="${height - padding}"
-            stroke="#2a3852"/>
-      <polyline points="${pathFor("invested")}" fill="none"
-                stroke="#8299c1" stroke-width="2"
-                stroke-dasharray="6 5"/>
-      <polyline points="${pathFor("balance")}" fill="none"
-                stroke="#58dbb2" stroke-width="3"
-                stroke-linejoin="round"/>
-    `;
+  function getParams() {
+    return {
+      initial:   Math.max(0, num('initial')),
+      monthly:   Math.max(0, num('monthly')),
+      years:     clamp(Math.round(num('years')), 1, 60),
+      priceRate: clamp(num('priceRate'), -50, 100),
+      divYield:  clamp(num('divYield'), 0, 100),
+      reinvest:  $('reinvest').checked
+    };
   }
 
-  function calculate(event) {
-    if (event) event.preventDefault();
-    $("error").textContent = "";
+  function simulate(p) {
+    const months = p.years * 12;
+    const g = p.priceRate / 100;
+    const d = p.divYield / 100, tax = 0.10, fee = 0.0016;
 
-    const initial = Number($("initial").value);
-    const monthly = Number($("monthly").value);
-    const rate = Number($("rate").value);
-    const years = Number($("years").value);
-
-    if (
-      ![initial, monthly, rate, years].every(Number.isFinite) ||
-      initial < 0 || initial > 1e12 ||
-      monthly < 0 || monthly > 1e12 ||
-      rate < -99 || rate > 100 ||
-      !Number.isInteger(years) || years < 1 || years > 100
-    ) {
-      $("error").textContent =
-        "กรุณากรอกข้อมูลให้ถูกต้อง ระยะเวลาต้องเป็นจำนวนเต็ม 1–100 ปี";
-      return;
-    }
-
-    // อัตรารายเดือนที่ทบต้นแล้วเท่ากับผลตอบแทนต่อปีที่กำหนด
-    const monthlyRate = Math.expm1(Math.log1p(rate / 100) / 12);
-    const months = years * 12;
-
-    let balance = initial;
-    const points = [{ balance: initial, invested: initial }];
+    let V = 0, contributed = 0, fees = 0, divNet = 0, taxPaid = 0;
+    let pmt = p.monthly, yContrib = 0, yDiv = 0, yTax = 0;
     const rows = [];
+    const buy = amt => { const f = amt * fee; fees += f; V += amt - f; };
 
-    // คิดผลตอบแทนก่อน แล้วเติมเงินลงทุนตอนสิ้นเดือน
-    for (let month = 1; month <= months; month++) {
-      balance = balance * (1 + monthlyRate) + monthly;
+    if (p.initial > 0) { buy(p.initial); contributed = p.initial; }
+    const start = { value: V, contributed };
 
-      if (month % 12 === 0) {
-        const invested = initial + monthly * month;
-        const profit = balance - invested;
+    for (let m = 1; m <= months; m++) {
+      if (pmt > 0) { buy(pmt); contributed += pmt; yContrib += pmt; }
+      V *= (1 + g / 12);
 
-        points.push({ balance, invested });
-        rows.push(`
-          <tr>
-            <td>${month / 12}</td>
-            <td>${numberFormat.format(invested)}</td>
-            <td>${numberFormat.format(balance)}</td>
-            <td class="${profit < 0 ? "loss" : "gain"}">
-              ${numberFormat.format(profit)}
-            </td>
-          </tr>
-        `);
+      if (d > 0 && m % 6 === 0) {
+        const gross = V * (d / 2), t = gross * tax, net = gross - t;
+        taxPaid += t; divNet += net; yDiv += net; yTax += t;
+        if (p.reinvest) buy(net);
+      }
+      if (m % 12 === 0) {
+        const y = m / 12;
+        rows.push({
+          year: y,
+          contrib: yContrib,
+          contributed,
+          divNet: yDiv,
+          tax: yTax,
+          value: V,
+          gain: V - contributed,
+          real: V / Math.pow(1 + 0.02, y)
+        });
+        yContrib = 0; yDiv = 0; yTax = 0;
       }
     }
-
-    const invested = initial + monthly * months;
-    const profit = balance - invested;
-
-    $("final").textContent = money(balance);
-    $("principal").textContent = money(invested);
-    $("profit").textContent = money(profit);
-    $("profit").className = profit < 0 ? "loss" : "gain";
-    $("summary").textContent =
-      `ระยะเวลา ${years} ปี (${months} เดือน) · ` +
-      `ผลตอบแทนสมมติ ${rate}% ต่อปี · ` +
-      `อัตราทบต้นรายเดือน ${(monthlyRate * 100).toFixed(4)}%`;
-
-    $("results").innerHTML = rows.join("");
-    drawChart(points);
+    return { total: V, contributed, fees, divNet, taxPaid, rows, start };
   }
 
-  $("calculator").addEventListener("submit", calculate);
-  calculate();
+  let chart = null;
+
+  function render() {
+    const p = getParams();
+    const r = simulate(p);
+    const rr = (p.priceRate / 100) + (p.reinvest ? (p.divYield / 100) * 0.9 : 0);
+
+    $('ratePill').innerHTML = `🔁 ผลตอบแทนรวมโดยประมาณ ≈ <b>${pct(rr)}</b> ต่อปี<br><small>ปันผลหักภาษี 10% ${p.reinvest ? '• ทบต้นแล้ว' : '• ไม่ทบต้น'}</small>`;
+
+    $('kYears').textContent = p.years;
+    $('kFinal').textContent = baht(r.total);
+    $('kFinalSub').textContent = `มูลค่าสุทธิหลังหักค่าคอมฯ ประมาณ ${baht(r.total * 0.998)}`;
+    
+    const gain = r.total - r.contributed;
+    const priceGain = gain - r.divNet;
+    const parts = [r.contributed, Math.max(0, r.divNet), Math.max(0, priceGain)];
+    const sum = parts.reduce((a, b) => a + b, 0) || 1;
+    ['cbP', 'cbD', 'cbG'].forEach((id, k) => { $(id).style.width = (parts[k] / sum * 100) + '%'; });
+    $('lgP').textContent = baht(r.contributed);
+    $('lgD').textContent = baht(r.divNet);
+    $('lgG').textContent = baht(priceGain);
+    
+    $('summary').innerHTML = `💬 ลงทุน <b>${baht(p.initial)}</b> + เพิ่มเดือนละ <b>${baht(p.monthly)}</b> นาน <b>${p.years} ปี</b> เงินต้นรวม <b>${baht(r.contributed)}</b> เติบโตเป็น <b>${baht(r.total)}</b>`;
+
+    $('kContrib').textContent = baht(r.contributed);
+    $('kContribHint').textContent = `เริ่มต้น ${baht(p.initial)} + DCA`;
+    $('kGain').textContent = baht(gain);
+    $('kGain').className = 'value ' + (gain >= 0 ? 'pos' : 'neg');
+    $('kGainHint').textContent = `ROI ${(gain / (r.contributed || 1) * 100).toFixed(1)}%`;
+    $('kDiv').textContent = baht(r.divNet);
+
+    renderChart(p, r);
+    renderTable(r);
+  }
+
+  function renderChart(p, r) {
+    if (typeof Chart === 'undefined') {
+      $('growthChart').style.display = 'none';
+      $('chartFallback').style.display = 'block';
+      return;
+    }
+    const labels = ['เริ่ม', ...r.rows.map(x => 'ปี ' + x.year)];
+    const sets = [
+      [r.start.value, ...r.rows.map(x => x.value)],
+      [r.start.contributed, ...r.rows.map(x => x.contributed)]
+    ];
+    if (chart) {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = sets[0];
+      chart.data.datasets[1].data = sets[1];
+      chart.update();
+      return;
+    }
+    chart = new Chart($('growthChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'มูลค่าพอร์ต', data: sets[0], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.15)', fill: true, tension: .3, borderWidth: 3, pointRadius: 0 },
+          { label: 'เงินต้นสะสม', data: sets[1], borderColor: '#6366f1', fill: false, tension: .3, borderWidth: 2, pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { callback: v => (v>=1e6 ? (v/1e6).toFixed(1)+'ล้าน' : v) } } }
+      }
+    });
+  }
+
+  function renderTable(r) {
+    $('tbody').innerHTML = r.rows.map(x => `<tr>
+      <td>${x.year}</td>
+      <td>${nf0.format(x.contrib)}</td>
+      <td>${nf0.format(x.contributed)}</td>
+      <td>${nf0.format(x.divNet)}</td>
+      <td>${nf0.format(x.tax)}</td>
+      <td class="strong">${nf0.format(x.value)}</td>
+      <td class="${x.gain >= 0 ? 'pos' : 'neg'}">${nf0.format(x.gain)}</td>
+      <td>${nf0.format(x.real)}</td>
+    </tr>`).join('');
+  }
+
+  const panel = $('panel');
+  panel.addEventListener('input', e => {
+    const el = e.target;
+    if (el.matches('input[type=range]')) {
+      document.querySelector(`input[id="${el.dataset.for}"]`).value = el.value;
+    } else if (el.matches('input[type=number]')) {
+      const rg = document.querySelector(`input[type=range][data-for="${el.id}"]`);
+      if (rg) rg.value = el.value;
+    }
+    render();
+  });
+  panel.addEventListener('change', render);
+
+  document.querySelectorAll('#presets .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      $('priceRate').value = c.dataset.price;
+      $('divYield').value = c.dataset.div;
+      render();
+    });
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    $('initial').value = 100000;
+    $('monthly').value = 5000;
+    $('years').value = 20;
+    $('priceRate').value = 3;
+    $('divYield').value = 5;
+    $('reinvest').checked = true;
+    render();
+  });
+
+  render();
+})();
 </script>
 </body>
 </html>
