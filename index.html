@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1e1b4b">
-<title>THAI WEALTH ENGINE • เครื่องมือวางแผนลงทุนหุ้นไทย</title>
+<title>THAI WEALTH ENGINE • เครื่องมือวางแผนลงทุนหุ้นไทยและ DCA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +30,7 @@
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
-<span class="badge">📈 THAI WEALTH ENGINE · VERSION 2.0</span>
+<span class="badge">📈 THAI WEALTH ENGINE · VERSION 2.1</span>
 <h1>เครื่องมือวางแผนลงทุนหุ้นไทย</h1>
 <p>จำลอง DCA เงินปันผลทบต้น ภาษี ค่าธรรมเนียม เงินเฟ้อ และเป้าหมายรายได้ระยะยาว — ตัวเลขเป็นแบบจำลอง ไม่ใช่การรับประกันผลตอบแทน</p>
 </div></header>
@@ -97,6 +98,7 @@
 <div class="card-title"><span class="ico">📋</span>ตารางสรุปรายปี</div>
 <div class="table-wrap"><table class="main-table"><thead><tr><th>ปี</th><th>ลงทุนเพิ่ม</th><th>เงินต้นสะสม</th><th>ปันผลสุทธิปีนี้</th><th>ภาษีปีนี้</th><th>มูลค่าหุ้น</th><th>เงินสดปันผลสะสม</th><th>ทรัพย์สินรวม</th><th>มูลค่าจริงหลังเงินเฟ้อ</th></tr></thead><tbody id="tbody"></tbody></table></div>
 </div>
+
 <div class="card">
 <div class="card-title"><span class="ico">📌</span>ตัวอย่างหุ้นไทยที่ควรศึกษาต่อ</div>
 <div class="info">รายชื่อด้านล่างเป็นเพียงตัวอย่างหลักทรัพย์ ไม่แสดงอัตราปันผลปัจจุบัน เพราะ Dividend Yield เปลี่ยนตามราคา กำไร และมติจ่ายปันผลของแต่ละบริษัท โปรดตรวจสอบข้อมูลล่าสุดจาก SET และเอกสารบริษัทก่อนตัดสินใจ</div>
@@ -110,6 +112,114 @@
 <tr><td><b>TISCO</b></td><td>การเงิน</td><td>คุณภาพสินเชื่อและความยั่งยืนของกำไร</td></tr>
 </tbody></table></div>
 </div>
+
+<!-- เพิ่มส่วนข้อมูล DCA ผ่าน Dime! -->
+<div class="card">
+<div class="card-title"><span class="ico">🌎</span>ข้อมูลลงทุน DCA ผ่าน Dime!</div>
+
+<div class="info">
+ส่วนนี้รวบรวมสินทรัพย์ต่างประเทศและกองทุนตัวอย่างสำหรับศึกษาการลงทุนระยะยาว ไม่ใช่คำแนะนำให้ซื้อ และไม่ได้ยืนยันว่าทุกหลักทรัพย์หรือกองทุนจะเปิดให้ซื้อใน Dime! ณ วันที่ใช้งาน โปรดตรวจสอบในแอปก่อนลงทุน
+</div>
+
+<h3 style="font-size:14px;margin:15px 0 8px">1. ETF ต่างประเทศที่ควรศึกษา</h3>
+<div style="overflow:auto">
+<table class="memo-table">
+<thead><tr><th>สัญลักษณ์</th><th>ตลาด/ประเภท</th><th>สิ่งที่ควรศึกษา</th></tr></thead>
+<tbody>
+<tr><td><b>VT</b></td><td>หุ้นทั่วโลก</td><td>กระจายลงทุนหลายประเทศ ทั้งตลาดพัฒนาแล้วและตลาดเกิดใหม่</td></tr>
+<tr><td><b>ACWI</b></td><td>หุ้นทั่วโลก</td><td>หุ้นขนาดใหญ่และกลางจากหลายประเทศ</td></tr>
+<tr><td><b>VOO</b></td><td>S&amp;P 500</td><td>บริษัทขนาดใหญ่ของสหรัฐฯ</td></tr>
+<tr><td><b>IVV / SPY</b></td><td>S&amp;P 500</td><td>ETF ที่ติดตามดัชนี S&amp;P 500</td></tr>
+<tr><td><b>VEA / EFA</b></td><td>ตลาดพัฒนาแล้ว</td><td>กระจายการลงทุนออกนอกสหรัฐฯ</td></tr>
+<tr><td><b>VWO / IEMG</b></td><td>ตลาดเกิดใหม่</td><td>ศึกษาความเสี่ยงประเทศและความผันผวน</td></tr>
+<tr><td><b>BND / AGG</b></td><td>ตราสารหนี้</td><td>ศึกษาบทบาทของตราสารหนี้ในการลดความผันผวนของพอร์ต</td></tr>
+<tr><td><b>BNDW</b></td><td>ตราสารหนี้ทั่วโลก</td><td>กระจายการลงทุนในตราสารหนี้หลายประเทศ</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin-top:8px">
+หมายเหตุ: ETF แต่ละกองมีค่าธรรมเนียม นโยบายดัชนี สัดส่วนสินทรัพย์ และความเสี่ยงค่าเงินต่างกัน ควรอ่าน Fund Fact Sheet ก่อนลงทุน
+</p>
+
+<h3 style="font-size:14px;margin:18px 0 8px">2. ตัวอย่างกองทุนรวมที่ควรศึกษา</h3>
+<div style="overflow:auto">
+<table class="memo-table">
+<thead><tr><th>ชื่อกองทุน</th><th>ธีมลงทุน</th><th>ประเด็นที่ควรตรวจสอบ</th></tr></thead>
+<tbody>
+<tr><td><b>KKP US500-UH-E</b></td><td>หุ้นสหรัฐฯ</td><td>นโยบายป้องกันความเสี่ยงค่าเงินและค่าธรรมเนียม</td></tr>
+<tr><td><b>KKP NDQ100-UH-E</b></td><td>Nasdaq-100</td><td>การกระจุกตัวในหุ้นเทคโนโลยีและความผันผวน</td></tr>
+<tr><td><b>SCBSEMI(A)</b></td><td>อุตสาหกรรม Semiconductor</td><td>วัฏจักรชิปและความเสี่ยงจากการกระจุกตัว</td></tr>
+<tr><td><b>B-INNOTECH</b></td><td>หุ้นนวัตกรรมและเทคโนโลยี</td><td>มูลค่าหุ้นและความผันผวนของหุ้นเติบโต</td></tr>
+<tr><td><b>ASP-USSMALL-A</b></td><td>หุ้นขนาดเล็กสหรัฐฯ</td><td>ความเสี่ยงของบริษัทขนาดเล็กและสภาพคล่อง</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin-top:8px">
+ชื่อกองทุนเป็นรายการสำหรับศึกษาต่อ ไม่รับรองสถานะการเปิดขายหรือการรองรับ DCA ใน Dime! ตรวจสอบชื่อเต็ม ชนิดหน่วยลงทุน นโยบาย และหนังสือชี้ชวนในแอปก่อน
+</p>
+
+<h3 style="font-size:14px;margin:18px 0 8px">3. ตัวอย่างแนวคิดจัดสัดส่วนพอร์ตเพื่อศึกษา</h3>
+<div style="overflow:auto">
+<table class="memo-table">
+<thead><tr><th>สินทรัพย์</th><th>สัดส่วนตัวอย่าง</th><th>บทบาทในพอร์ต</th></tr></thead>
+<tbody>
+<tr><td>หุ้นทั่วโลก</td><td><b>40%</b></td><td>เป็นแกนหลักเพื่อกระจายหลายประเทศ</td></tr>
+<tr><td>หุ้น S&amp;P 500</td><td><b>25%</b></td><td>เพิ่มน้ำหนักตลาดหุ้นสหรัฐฯ</td></tr>
+<tr><td>ตลาดพัฒนาแล้วนอกสหรัฐฯ</td><td><b>10%</b></td><td>กระจายประเทศเพิ่มเติม</td></tr>
+<tr><td>ตลาดเกิดใหม่</td><td><b>10%</b></td><td>เพิ่มการกระจายไปยังเศรษฐกิจเกิดใหม่</td></tr>
+<tr><td>ตราสารหนี้</td><td><b>15%</b></td><td>ช่วยกระจายความเสี่ยงของพอร์ต</td></tr>
+</tbody>
+</table>
+</div>
+<div class="info">
+ตัวอย่างนี้เป็นเพียงแบบฝึกหัดจัดพอร์ต ไม่ใช่พอร์ตที่เหมาะกับทุกคน ข้อควรระวัง: VT และ ACWI มีหุ้นสหรัฐฯ อยู่แล้ว หากซื้อ VOO หรือ IVV เพิ่ม จะทำให้น้ำหนักหุ้นสหรัฐฯ สูงขึ้น ควรตรวจสอบสัดส่วนการถือครองซ้ำซ้อนก่อน
+</div>
+
+<h3 style="font-size:14px;margin:18px 0 8px">4. ขั้นตอนตั้ง DCA ใน Dime!</h3>
+<div style="font-size:13px;line-height:1.8">
+<b>กรณีหุ้นหรือ ETF สหรัฐฯ</b>
+<ol style="padding-left:20px;margin:6px 0 12px">
+<li>เข้าเมนูค้นหา (Explore) แล้วเลือกลงทุน (Invest) และหุ้นสหรัฐฯ</li>
+<li>ค้นหาหลักทรัพย์ที่ต้องการและกดซื้อ (Buy)</li>
+<li>เลือกคำสั่ง Market Order แบบระบุจำนวนเงินบาท (THB Amount) หากหลักทรัพย์นั้นรองรับ</li>
+<li>เลือกตั้งรายการล่วงหน้า (DCA) และกำหนดจำนวนเงินกับวันที่ลงทุน</li>
+<li>ตรวจสอบรายละเอียดและยืนยันรายการด้วย PIN</li>
+</ol>
+
+<b>กรณีกองทุนรวม</b>
+<ol style="padding-left:20px;margin:6px 0 12px">
+<li>เข้าเมนูลงทุน (Invest) แล้วเลือกกองทุนรวม (Mutual Fund)</li>
+<li>ค้นหากองทุนที่ต้องการและกดซื้อ (Buy)</li>
+<li>เลือกตั้งรายการล่วงหน้า (DCA)</li>
+<li>กำหนดจำนวนเงิน วันที่เริ่มต้น และระยะเวลาลงทุน</li>
+<li>ตรวจสอบรายละเอียดและยืนยันรายการ</li>
+</ol>
+</div>
+<div class="info">
+ตามคู่มือ Dime! ที่เผยแพร่ การตั้ง DCA หลักทรัพย์ต่างประเทศรองรับคำสั่ง Market Order แบบระบุเงินบาท และต้องส่งคำสั่งล่วงหน้าอย่างน้อย 1 วันทำการ ส่วน DCA กองทุนรวมมีการกำหนดวันตัดเงินจากบัญชี Dime! Save ตามเงื่อนไขของรายการ โปรดตรวจสอบเงื่อนไขล่าสุดในแอปก่อนยืนยัน
+</div>
+
+<h3 style="font-size:14px;margin:18px 0 8px">5. เช็กลิสต์ก่อนลงทุน DCA</h3>
+<ul style="font-size:13px;padding-left:20px;line-height:1.9">
+<li>เข้าใจว่ากำลังลงทุนในอะไร และติดตามดัชนีหรือสินทรัพย์ประเภทใด</li>
+<li>ตรวจสอบค่าธรรมเนียมกองทุนและค่าใช้จ่ายของ ETF</li>
+<li>ตรวจสอบความเสี่ยงค่าเงิน USD/THB</li>
+<li>ตรวจสอบการกระจุกตัวและการถือครองสินทรัพย์ซ้ำซ้อน</li>
+<li>ลงทุนด้วยเงินเย็นและมีเงินสำรองฉุกเฉิน</li>
+<li>ทบทวนสัดส่วนพอร์ตอย่างน้อยปีละครั้ง</li>
+<li>อย่าตัดสินใจจากผลตอบแทนย้อนหลังหรือเงินปันผลสูงเพียงอย่างเดียว</li>
+</ul>
+
+<h3 style="font-size:14px;margin:18px 0 8px">6. แหล่งข้อมูลและคู่มือ Dime!</h3>
+<ul style="font-size:13px;padding-left:20px;line-height:2">
+<li><a href="https://dime.co.th/th/articles/offshore-dca" target="_blank" rel="noopener">คู่มือ DCA หลักทรัพย์ต่างประเทศ</a></li>
+<li><a href="https://dime.co.th/th/articles/mutual-funds-dca" target="_blank" rel="noopener">คู่มือ DCA กองทุนรวม</a></li>
+<li><a href="https://dime.co.th/th/articles/how-to-buy-mutual-funds" target="_blank" rel="noopener">วิธีซื้อกองทุนรวม</a></li>
+<li><a href="https://dime.co.th/th/articles/dime-manual" target="_blank" rel="noopener">คู่มือการใช้งานแอป Dime!</a></li>
+</ul>
+</div>
+<!-- จบส่วน DCA ผ่าน Dime! -->
+
 <div class="note">⚠️ ข้อจำกัดของแบบจำลอง: สมมติให้ผลตอบแทนราคาและอัตราปันผลคงที่ตลอดช่วงเวลา จ่ายปันผลปีละ 2 ครั้ง และคิดปันผลจากมูลค่าพอร์ต ณ เดือนจ่ายจริง ในตลาดจริงราคาหุ้นอาจลดลงหลังขึ้น XD ปันผลอาจถูกลด/งด มีค่าธรรมเนียม ภาษี และเงื่อนไขบัญชีแตกต่างกัน อีกทั้งภาษีหัก ณ ที่จ่าย 10% อาจไม่ใช่ภาษีสุดท้ายของผู้ลงทุนทุกคน</div>
 </section></div></main>
 <footer class="footer">THAI WEALTH ENGINE · Planning tool only · ไม่ใช่คำแนะนำการลงทุน</footer>
