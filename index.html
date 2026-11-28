@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เครื่องคำนวณผลตอบแทนทบต้น</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --card: #141e32;
+      --border: #2a3852;
+      --text: #eef3ff;
+      --muted: #a6b4cd;
+      --accent: #58dbb2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top right, #173c46 0, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 18px;
+    }
+
+    main { max-width: 1080px; margin: auto; }
+    h1 { font-size: clamp(25px, 4vw, 36px); margin: 10px 0; }
+    h2 { font-size: 19px; margin: 0 0 20px; }
+    p { color: var(--muted); line-height: 1.7; }
+    .tag { color: var(--accent); font-size: 13px; letter-spacing: 2px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 22px;
+      margin-top: 28px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 25px;
+    }
+    label { display: block; margin: 18px 0 8px; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+    }
+    input:focus { outline: 2px solid var(--accent); }
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #08261c;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .small { font-size: 12px; }
+    .hero {
+      padding: 22px;
+      border-radius: 15px;
+      background: #10362f;
+      border: 1px solid #246450;
+    }
+    .hero span { font-size: 14px; color: #c0dfd4; }
+    .amount {
+      display: block;
+      font-size: clamp(25px, 4vw, 38px);
+      color: var(--accent);
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .metric { background: var(--bg); padding: 18px; border-radius: 12px; }
+    .metric span { display: block; color: var(--muted); font-size: 13px; }
+    .metric strong { display: block; font-size: 20px; margin-top: 8px; }
+    .loss { color: #ff9c9c; }
+    .gain { color: var(--accent); }
+    .chart { width: 100%; height: 180px; display: block; }
+    .legend { display: flex; gap: 18px; color: var(--muted); font-size: 12px; }
+    .legend b { margin-right: 5px; }
+    .table-wrap { overflow-x: auto; max-height: 420px; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 13px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 13px; background: var(--card); position: sticky; top: 0; }
+    th:first-child, td:first-child { text-align: left; }
+    .full { margin-top: 22px; }
+    .warning {
+      padding: 15px;
+      border-left: 3px solid #e7bf71;
+      background: #272319;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #e8d8b6;
+      margin-top: 22px;
+    }
+    #error { color: #ff9c9c; font-size: 13px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+    @media (max-width: 400px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="tag">COMPOUND INVESTMENT</div>
+  <h1>เครื่องคำนวณผลตอบแทนทบต้น</h1>
+  <p>วางแผนลงทุนหุ้นด้วยเงินเริ่มต้นและเงินลงทุนรายเดือน</p>
+
+  <div class="layout">
+    <section class="card">
+      <h2>กำหนดแผนการลงทุน</h2>
+
+      <form id="calculator">
+        <label for="initial">เงินลงทุนเริ่มต้น (บาท)</label>
+        <input id="initial" type="number" min="0" max="1000000000000"
+               step="any" value="100000" required>
+
+        <label for="monthly">เงินลงทุนเพิ่มต่อเดือน (บาท)</label>
+        <input id="monthly" type="number" min="0" max="1000000000000"
+               step="any" value="5000" required>
+
+        <label for="rate">ผลตอบแทนเฉลี่ยต่อปี (%)</label>
+        <input id="rate" type="number" min="-99" max="100"
+               step="any" value="7" required>
+
+        <label for="years">ระยะเวลาลงทุน (ปี)</label>
+        <input id="years" type="number" min="1" max="100"
+               step="1" value="20" required>
+
+        <p class="small">
+          ลงทุนเพิ่มตอนสิ้นเดือน และแปลงผลตอบแทนต่อปี
+          เป็นผลตอบแทนรายเดือนแบบทบต้น
+        </p>
+
+        <button type="submit">คำนวณผลตอบแทน</button>
+        <div id="error" role="alert" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <h2>สรุปผลการจำลอง</h2>
+
+      <div class="hero">
+        <span>มูลค่าพอร์ตปลายงวดโดยประมาณ</span>
+        <strong class="amount" id="final">—</strong>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span>เงินลงทุนรวม</span>
+          <strong id="principal">—</strong>
+        </div>
+        <div class="metric">
+          <span>กำไร / ขาดทุนจากการจำลอง</span>
+          <strong id="profit">—</strong>
+        </div>
+      </div>
+
+      <p class="small" id="summary"></p>
+
+      <svg id="chart" class="chart" viewBox="0 0 600 180"
+           role="img" aria-label="กราฟมูลค่าพอร์ตเทียบกับเงินลงทุนรวม">
+      </svg>
+      <div class="legend">
+        <span><b style="color:#58dbb2">●</b>มูลค่าพอร์ต</span>
+        <span><b style="color:#8299c1">●</b>เงินลงทุนรวม</span>
+      </div>
+      <p class="small">กราฟแสดงแนวโน้มจำลอง ไม่ใช่ราคาหุ้นจริง</p>
+    </section>
+  </div>
+
+  <section class="card full">
+    <h2>รายละเอียดรายปี</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>สิ้นปีที่</th>
+            <th>เงินลงทุนสะสม (บาท)</th>
+            <th>มูลค่าพอร์ต (บาท)</th>
+            <th>กำไร / ขาดทุนสะสม (บาท)</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>สูตรที่ใช้</h2>
+    <p class="small">
+      r = (1 + R)<sup>1/12</sup> − 1<br>
+      FV = P × (1 + r)<sup>n</sup>
+      + M × [(1 + r)<sup>n</sup> − 1] ÷ r<br>
+      หาก r = 0: FV = P + M × n
+    </p>
+    <p class="small">
+      P = เงินเริ่มต้น · M = เงินลงทุนรายเดือน ·
+      R = ผลตอบแทนต่อปีในรูปทศนิยม ·
+      r = ผลตอบแทนรายเดือน · n = จำนวนเดือน ·
+      FV = มูลค่าพอร์ตปลายงวด
+    </p>
+  </section>
+
+  <div class="warning">
+    ผลตอบแทนหุ้นอาจติดลบและไม่คงที่ในแต่ละปี
+    การคำนวณนี้สมมติผลตอบแทนสม่ำเสมอและนำผลตอบแทนทั้งหมดกลับไปลงทุน
+    หากใช้อัตราผลตอบแทนรวมที่รวมเงินปันผลแล้ว ไม่ควรบวกเงินปันผลซ้ำ
+    ผลลัพธ์ไม่ใช่การรับประกันผลตอบแทนหรือคำแนะนำซื้อขายหุ้น
+    และไม่รวมภาษี ค่าธรรมเนียม หรือเงินเฟ้อ
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const numberFormat = new Intl.NumberFormat("th-TH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const money = value => numberFormat.format(value) + " บาท";
+
+  function drawChart(points) {
+    const width = 600;
+    const height = 180;
+    const padding = 15;
+    const maxValue = Math.max(
+      1,
+      ...points.map(p => p.balance),
+      ...points.map(p => p.invested)
+    );
+
+    const x = i =>
+      padding + i / (points.length - 1) * (width - padding * 2);
+
+    const y = value =>
+      height - padding - value / maxValue * (height - padding * 2);
+
+    const pathFor = key => points
+      .map((point, i) => `${x(i).toFixed(2)},${y(point[key]).toFixed(2)}`)
+      .join(" ");
+
+    $("chart").innerHTML = `
+      <line x1="${padding}" y1="${height - padding}"
+            x2="${width - padding}" y2="${height - padding}"
+            stroke="#2a3852"/>
+      <polyline points="${pathFor("invested")}" fill="none"
+                stroke="#8299c1" stroke-width="2"
+                stroke-dasharray="6 5"/>
+      <polyline points="${pathFor("balance")}" fill="none"
+                stroke="#58dbb2" stroke-width="3"
+                stroke-linejoin="round"/>
+    `;
+  }
+
+  function calculate(event) {
+    if (event) event.preventDefault();
+    $("error").textContent = "";
+
+    const initial = Number($("initial").value);
+    const monthly = Number($("monthly").value);
+    const rate = Number($("rate").value);
+    const years = Number($("years").value);
+
+    if (
+      ![initial, monthly, rate, years].every(Number.isFinite) ||
+      initial < 0 || initial > 1e12 ||
+      monthly < 0 || monthly > 1e12 ||
+      rate < -99 || rate > 100 ||
+      !Number.isInteger(years) || years < 1 || years > 100
+    ) {
+      $("error").textContent =
+        "กรุณากรอกข้อมูลให้ถูกต้อง ระยะเวลาต้องเป็นจำนวนเต็ม 1–100 ปี";
+      return;
+    }
+
+    // อัตรารายเดือนที่ทบต้นแล้วเท่ากับผลตอบแทนต่อปีที่กำหนด
+    const monthlyRate = Math.expm1(Math.log1p(rate / 100) / 12);
+    const months = years * 12;
+
+    let balance = initial;
+    const points = [{ balance: initial, invested: initial }];
+    const rows = [];
+
+    // คิดผลตอบแทนก่อน แล้วเติมเงินลงทุนตอนสิ้นเดือน
+    for (let month = 1; month <= months; month++) {
+      balance = balance * (1 + monthlyRate) + monthly;
+
+      if (month % 12 === 0) {
+        const invested = initial + monthly * month;
+        const profit = balance - invested;
+
+        points.push({ balance, invested });
+        rows.push(`
+          <tr>
+            <td>${month / 12}</td>
+            <td>${numberFormat.format(invested)}</td>
+            <td>${numberFormat.format(balance)}</td>
+            <td class="${profit < 0 ? "loss" : "gain"}">
+              ${numberFormat.format(profit)}
+            </td>
+          </tr>
+        `);
+      }
+    }
+
+    const invested = initial + monthly * months;
+    const profit = balance - invested;
+
+    $("final").textContent = money(balance);
+    $("principal").textContent = money(invested);
+    $("profit").textContent = money(profit);
+    $("profit").className = profit < 0 ? "loss" : "gain";
+    $("summary").textContent =
+      `ระยะเวลา ${years} ปี (${months} เดือน) · ` +
+      `ผลตอบแทนสมมติ ${rate}% ต่อปี · ` +
+      `อัตราทบต้นรายเดือน ${(monthlyRate * 100).toFixed(4)}%`;
+
+    $("results").innerHTML = rows.join("");
+    drawChart(points);
+  }
+
+  $("calculator").addEventListener("submit", calculate);
+  calculate();
+</script>
+</body>
+</html>
